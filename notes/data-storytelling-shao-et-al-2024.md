@@ -9,7 +9,7 @@ Paper behandelt eigentlich Data-Storytelling, aber einige zentrale Erkenntnisse 
 
 ---
 
-# Gestaltung
+### Gestaltung
 
 * **Farbliche Hervorhebungen:** Lenken den Blick auf das Wesentliche und können Zusammenhänge sichtbar machen
 * **Zusammenhänge deutlich machen:** Textannotationen und annotierte Datenpunkte helfen am stärksten beim Begreifen der Kernaussage
