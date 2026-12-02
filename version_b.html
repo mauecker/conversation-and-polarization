@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dein Gespräch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday, warm and personal: the reader takes part in the study
+   IDEA   a café table for two: the reader answers the sign-up questions, gets matched and sits down
+   PICTURE illustrated café table with two chairs; later a sticky table scene with clock and topic cards
+   COLOUR sunflower yellow fields, warm black ink, white cards; like-minded blue, contrary-minded orange
+   TYPE   Figtree 800 headlines, Figtree text
+   LAYOUT laptop: title left, table right, then full-width bands; phone: stacked, sticky scene with cards over it */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1711);--ink:light-dark(#1d1a16,#f4eee2);--mute:light-dark(#625b50,#b5ab99);--sun:light-dark(#ffd54a,#3b3014);--sun2:light-dark(#fff2bf,#251f14);--card:light-dark(#ffffff,#2a241a);--rule:light-dark(#e6dcc4,#3d3526);--lm:light-dark(#2459a8,#6a96dc);--cm:light-dark(#e4572e,#e8724a);--wood:light-dark(#c98b4e,#8d5f33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(36px,4.6vw,56px)}
+h2{font-size:clamp(28px,3.2vw,42px)}
+h3{font-size:20px}
+p{margin:0 0 .9em}
+a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.sun{background:var(--sun)}.sun2{background:var(--sun2)}
+.lm{color:var(--lm)}.cm{color:var(--cm)}
+.nw{white-space:nowrap}
+.note{font-size:14px;color:var(--mute)}
+.lead{font-size:clamp(18px,1.6vw,20px);max-width:36em}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero svg{width:100%;height:auto;display:block}
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:10px 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,.seg button:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--lm);outline-offset:2px}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav.toc .row{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
+nav.toc a{flex:none;text-decoration:none;font-size:15px;font-weight:600;padding:8px 12px;border-radius:999px}
+nav.toc a:hover{background:var(--sun2)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,60px);align-items:start}
+.qs{display:grid;gap:10px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 14px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{font:inherit;font-weight:600;font-size:15px;min-width:58px;min-height:40px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.match{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:0;font-size:15px}
+.match>div{padding:8px 6px;border-bottom:1px solid var(--rule);display:flex;align-items:center}
+.match .h{font-weight:800;font-size:14px;color:var(--mute)}
+.match .c{justify-content:center;font-weight:700}
+.match .diff{background:color-mix(in srgb,var(--cm) 14%,transparent)}
+.match button{font:inherit;font-weight:700;border:1.5px dashed var(--mute);background:transparent;color:var(--ink);border-radius:8px;min-width:48px;min-height:36px;cursor:pointer}
+.badge{display:inline-block;font-weight:800;padding:4px 12px;border-radius:999px;color:#fff}
+.badge.LM{background:var(--lm)}.badge.CM{background:var(--cm)}
+.person{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.av{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:22px;background:var(--sun);color:var(--ink)}
+.units{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;max-width:360px;margin:10px 0 6px}
+.units i{aspect-ratio:1;border-radius:50%;background:var(--mute);opacity:.55}
+.units i.b{background:var(--ink);opacity:1}
+.ulg{display:flex;gap:16px;font-size:14px;color:var(--mute)}.ulg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+.quad{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:15px}
+.quad .cell{background:var(--card);border:2px solid var(--rule);border-radius:12px;padding:12px;min-height:84px}
+.quad .cell b{display:block;font-size:26px;line-height:1.1}
+.quad .cell.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--sun)}
+.quad .rh{display:flex;align-items:center;font-weight:600;font-size:14px;max-width:8em}
+.quad .ch{font-weight:800;text-align:center}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.scrolly{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 clamp(20px,4vw,56px)}
+.scrolly .steps{grid-column:1;grid-row:1;position:relative;z-index:2}
+.scrolly .stick{grid-column:2;grid-row:1;position:sticky;top:56px;height:calc(100vh - 56px);height:calc(100svh - 56px);display:grid;place-items:center}
+.scrolly .stick svg{width:100%;max-height:100%}
+.step{min-height:80vh;display:flex;align-items:center}
+.step .card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:20px 22px 8px;max-width:30rem}
+.scene g.o{opacity:0;transition:opacity .6s}
+.scene[data-st="0"] .s0,.scene[data-st="4"] .s4,.scene[data-st="2"] .s2,.scene[data-st="3"] .s3,.scene[data-st="3"] .s2{opacity:1}
+.scene[data-st="1"] .s1,.scene[data-st="2"] .s1,.scene[data-st="3"] .s1{opacity:1}
+#hand{transition:transform 2.2s cubic-bezier(.4,0,.2,1);transform-origin:400px 70px}
+.guess{display:grid;gap:22px}
+.g .gq{font-weight:600;margin-bottom:6px}
+.trk{position:relative;padding:18px 0 4px}
+.trk input{width:100%;margin:0;accent-color:var(--ink);height:28px;position:relative;z-index:2;background:transparent}
+.trk .zero{position:absolute;left:50%;top:10px;bottom:30px;border-left:2px solid var(--rule)}
+.trk .ci{position:absolute;top:22px;height:20px;border-radius:10px;opacity:0;transition:opacity .5s;z-index:1}
+.trk .tv{position:absolute;top:14px;width:4px;height:36px;margin-left:-2px;border-radius:2px;opacity:0;transition:opacity .5s;z-index:3}
+.revealed .trk .ci{opacity:.28}.revealed .trk .tv{opacity:1}
+.trk .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.verdict{font-size:15px;min-height:1.6em;font-weight:600}
+.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,32px)}
+.tbl{background:var(--card);border-radius:18px;padding:22px;border:2px solid var(--rule);position:relative}
+.tbl.mine{border-color:var(--ink)}
+.tbl .tag{position:absolute;top:-14px;right:18px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;padding:3px 12px;border-radius:999px;display:none}
+.tbl.mine .tag{display:block}
+.tbl h3{display:flex;gap:10px;align-items:center}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.res{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:start;padding:12px 0;border-top:1px solid var(--rule)}
+.res .ar{font-size:30px;font-weight:800;line-height:1;text-align:center}
+.res b{display:block}
+.res span{font-size:15px;color:var(--mute)}
+.why{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.hb{display:grid;gap:14px}
+.hb .r .l{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.hb .r .l b{white-space:nowrap}
+.hb .t{height:22px;background:var(--rule);border-radius:4px;overflow:hidden}
+.hb .t i{display:block;height:100%;background:var(--cm);border-radius:0 4px 4px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:16px;margin-top:22px}
+.fact{border-top:3px solid var(--ink);padding-top:10px}
+.fact b{font-size:clamp(30px,3vw,40px);line-height:1.05;display:block;letter-spacing:-.02em}
+ul.lim{padding-left:1.1em}ul.lim li{margin-bottom:.6em}
+.src{font-size:13px;color:var(--mute);margin-top:12px}
+footer p{max-width:72ch}
+@media (max-width:820px){
+ .hero,.two,.why,.tables{grid-template-columns:minmax(0,1fr)}
+ .scrolly{display:block}
+ .scrolly .stick{position:sticky;top:48px;height:52vh;height:52svh;z-index:0;background:var(--sun2)}
+ .scrolly .steps{margin-top:-20svh}
+ .step{min-height:90vh;min-height:90svh;align-items:flex-end;padding-bottom:4vh}
+ .step .card{max-width:none;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+ .quad{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .quad .rh{grid-column:1/-1;max-width:none}
+ .quad .corner{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#hand,.scene g.o{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band sun">
+ <div class="wrap hero">
+  <div>
+   <h1>Was passiert, wenn du dich mit jemandem triffst, der anders denkt?</h1>
+   <p class="lead">2018 haben sich in ganz Deutschland Tausende Fremde zum Gespräch verabredet. Forschende haben gemessen, was das mit ihnen gemacht hat. Mach mit: Beantworte die Fragen, bekomm ein Gegenüber – und tipp, was passiert.</p>
+   <a class="btn" href="#fragen">Los geht’s ↓</a>
+   <p class="note" style="margin-top:18px">Interaktive Geschichte zur Studie von Fang, Heuser &amp; Stötzer, <i>Journal of Public Economics</i> (2025)</p>
+  </div>
+  <svg viewBox="0 0 520 400" role="img" aria-label="Illustration: zwei Stühle an einem Cafétisch, darüber zwei Sprechblasen mit Ja und Nein">
+   <ellipse cx="260" cy="372" rx="230" ry="18" fill="#000" opacity=".12"/>
+   <g><rect x="70" y="200" width="22" height="168" rx="6" fill="var(--lm)"/><rect x="70" y="250" width="110" height="20" rx="8" fill="var(--lm)"/><rect x="158" y="262" width="14" height="106" rx="5" fill="var(--lm)"/><rect x="74" y="200" width="6" height="168" fill="#fff" opacity=".18"/></g>
+   <g><rect x="428" y="200" width="22" height="168" rx="6" fill="var(--cm)"/><rect x="340" y="250" width="110" height="20" rx="8" fill="var(--cm)"/><rect x="348" y="262" width="14" height="106" rx="5" fill="var(--cm)"/><rect x="432" y="200" width="6" height="168" fill="#fff" opacity=".18"/></g>
+   <rect x="250" y="236" width="20" height="132" fill="var(--ink)"/><ellipse cx="260" cy="368" rx="52" ry="9" fill="var(--ink)"/>
+   <ellipse cx="260" cy="232" rx="128" ry="26" fill="var(--wood)"/><ellipse cx="260" cy="226" rx="128" ry="26" fill="#f6e2c4"/><ellipse cx="240" cy="220" rx="80" ry="12" fill="#fff" opacity=".35"/>
+   <g><ellipse cx="210" cy="224" rx="26" ry="7" fill="#fff" stroke="var(--ink)" stroke-width="2"/><path d="M196 196h28l-3 26h-22z" fill="#fff" stroke="var(--ink)" stroke-width="2"/><path d="M224 202q12 2 0 14" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M204 186q-6-8 0-16M214 186q-6-8 0-16" fill="none" stroke="var(--ink)" stroke-width="2" opacity=".5"/></g>
+   <g><ellipse cx="312" cy="224" rx="26" ry="7" fill="#fff" stroke="var(--ink)" stroke-width="2"/><path d="M298 196h28l-3 26h-22z" fill="#fff" stroke="var(--ink)" stroke-width="2"/><path d="M298 202q-12 2 0 14" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M308 186q-6-8 0-16M318 186q-6-8 0-16" fill="none" stroke="var(--ink)" stroke-width="2" opacity=".5"/></g>
+   <g><path d="M30 40h170a18 18 0 0 1 18 18v52a18 18 0 0 1-18 18H96l-24 26 4-26H30a18 18 0 0 1-18-18V58a18 18 0 0 1 18-18z" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/><text x="115" y="80" text-anchor="middle" font-size="20" font-weight="800" fill="#1d1a16">Grenzkontrollen?</text><text x="115" y="108" text-anchor="middle" font-size="22" font-weight="800" fill="#2459a8">Ja.</text></g>
+   <g><path d="M320 54h170a18 18 0 0 1 18 18v52a18 18 0 0 1-18 18h-46l4 26-24-26H320a18 18 0 0 1-18-18V72a18 18 0 0 1 18-18z" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/><text x="405" y="94" text-anchor="middle" font-size="20" font-weight="800" fill="#1d1a16">Hm, eher nicht.</text><text x="405" y="122" text-anchor="middle" font-size="22" font-weight="800" fill="#c8431d">Nein.</text></g>
+  </svg>
+ </div>
+</header>
+
+<nav class="toc" aria-label="Abschnitte"><div class="row">
+ <a href="#fragen">Fragen</a><a href="#match">Dein Match</a><a href="#einladung">Die Einladung</a><a href="#treffen">Das Treffen</a><a href="#tippen">Tipp ab</a><a href="#ergebnis">Ergebnis</a><a href="#warum">Warum</a><a href="#grenzen">Grenzen</a>
+</div></nav>
+
+<section class="band" id="fragen">
+ <div class="wrap two">
+  <div>
+   <h2>Sieben Fragen, sieben Mal Ja oder Nein</h2>
+   <p>Wer sich 2018 bei »Deutschland spricht« anmeldete, musste diese Fragen beantworten. 19.141 Menschen taten das. Die Antworten entschieden, mit wem man zusammengebracht wurde.</p>
+   <p class="note">Voreingestellt sind Beispielantworten. Klick dich durch und wähle deine eigenen. Die Fragen sind sinngemäß aus der Studie übersetzt.</p>
+  </div>
+  <div class="qs" id="qs"></div>
+ </div>
+</section>
+
+<section class="band sun2" id="match">
+ <div class="wrap two">
+  <div>
+   <h2>Wir haben jemanden für dich gefunden</h2>
+   <p>Ein Algorithmus suchte für alle ein Gegenüber im Umkreis von höchstens 20 Kilometern – mit möglichst vielen gegensätzlichen Antworten.</p>
+   <p>Die Forschenden unterscheiden danach zwei Arten von Paaren: <b class="lm">gleichgesinnt</b> heißt höchstens 3 unterschiedliche Antworten, <b class="cm">andersdenkend</b> heißt mindestens 4.</p>
+   <h3 style="margin-top:28px">Warum so oft gleichgesinnt?</h3>
+   <div class="units" id="units" aria-label="100 Punkte: 83 im eher linken, 17 im eher rechten Lager"></div>
+   <div class="ulg"><span><i style="background:var(--mute);opacity:.55"></i>eher links: 83</span><span><i style="background:var(--ink)"></i>eher rechts: 17</span></div>
+   <p>Wertet man die Antwortmuster aus, gehörten rund 83 von 100 Angemeldeten zu einem eher linken und 17 zu einem eher rechten Lager. Für die vielen Linken gab es in der Nähe schlicht nicht genug Widerspruch. So landeten 54 % bei Gleichgesinnten, nur 46 % bei Andersdenkenden.</p>
+  </div>
+  <div class="panel" aria-live="polite">
+   <div class="person"><div class="av" id="pAv">I</div><div><b id="pName"></b><br><span class="note" id="pInfo"></span></div></div>
+   <div class="match" id="mt"></div>
+   <p style="margin:16px 0 6px"><span id="mCount"></span> <span class="badge" id="mBadge"></span></p>
+   <p class="note">Tipp: Klick auf eine Antwort deines Gegenübers, um sie umzudrehen. Die Person ist erfunden.</p>
+   <button class="btn ghost" type="button" id="reroll">Anderes Gegenüber ziehen</button>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="einladung">
+ <div class="wrap two">
+  <div>
+   <h2>Du sagst zu. Jetzt liegt es am Gegenüber.</h2>
+   <p>Alle bekamen eine Mail mit Vorname, Alter und ein paar Sätzen über ihr Gegenüber. Kontakt gab es nur, wenn beide zusagten.</p>
+   <p>Genau hier steckt der Kniff der Studie: Betrachtet werden nur Menschen, die <b>zuerst</b> zugesagt haben. Ob es danach zum Treffen kam, lag nicht mehr bei ihnen. Und ob das Gegenüber Ja sagte, hing vermutlich eher an Terminen, Vergesslichkeit oder kalten Füßen als an der Person. Fast wie ein Münzwurf.</p>
+   <p>So entstehen zwei sehr ähnliche Gruppen. Der einzige systematische Unterschied: Die eine konnte sich treffen, die andere nicht.</p>
+  </div>
+  <div class="panel">
+   <p style="font-weight:600;margin-bottom:4px">Was antwortet dein Gegenüber?</p>
+   <div class="btns"><button class="btn" type="button" id="yes">Sagt Ja</button><button class="btn ghost" type="button" id="no">Sagt Nein</button></div>
+   <div class="quad" id="quad"></div>
+   <p id="quadTxt" style="margin-top:14px" aria-live="polite"></p>
+   <p class="src">1.523 Erstzusager:innen, die vor und nach dem Termin befragt wurden. Quelle: Fang, Heuser &amp; Stötzer (2025), Tabelle 1.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band sun2" id="treffen">
+ <div class="wrap">
+  <h2>Der 23. September 2018</h2>
+  <div class="scrolly">
+   <div class="stick">
+    <svg class="scene" id="scene" data-st="0" viewBox="0 0 480 420" role="img" aria-label="Szene: Umfrage, Treffen am Cafétisch mit Uhr und Gesprächsthemen, zweite Umfrage">
+     <g class="o s0 s4"><rect x="140" y="80" width="200" height="250" rx="16" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><rect x="200" y="66" width="80" height="30" rx="8" fill="var(--ink)"/>
+      <g fill="var(--rule)"><rect x="170" y="140" width="140" height="12" rx="6"/><rect x="170" y="180" width="110" height="12" rx="6"/><rect x="170" y="220" width="130" height="12" rx="6"/><rect x="170" y="260" width="90" height="12" rx="6"/></g>
+      <g fill="none" stroke="var(--lm)" stroke-width="5" stroke-linecap="round"><path d="M150 146l8 8 12-14"/><path d="M150 186l8 8 12-14"/><path d="M150 226l8 8 12-14"/></g>
+      <text class="s0txt" x="240" y="370" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)" id="calTxt">18. September: Vorher-Umfrage</text></g>
+     <g class="o s1">
+      <ellipse cx="240" cy="392" rx="190" ry="14" fill="#000" opacity=".12"/>
+      <rect x="62" y="230" width="18" height="160" rx="5" fill="var(--lm)"/><rect x="62" y="280" width="96" height="18" rx="7" fill="var(--lm)"/><rect x="140" y="290" width="12" height="100" rx="4" fill="var(--lm)"/>
+      <rect x="400" y="230" width="18" height="160" rx="5" fill="var(--cm)"/><rect x="322" y="280" width="96" height="18" rx="7" fill="var(--cm)"/><rect x="328" y="290" width="12" height="100" rx="4" fill="var(--cm)"/>
+      <rect x="231" y="266" width="18" height="124" fill="var(--ink)"/><ellipse cx="240" cy="390" rx="46" ry="8" fill="var(--ink)"/>
+      <ellipse cx="240" cy="264" rx="116" ry="24" fill="var(--wood)"/><ellipse cx="240" cy="258" rx="116" ry="24" fill="#f6e2c4"/>
+      <path d="M180 232h24l-3 22h-18z M276 232h24l-3 22h-18z" fill="#fff" stroke="var(--ink)" stroke-width="2"/>
+      <circle cx="400" cy="70" r="46" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><circle cx="400" cy="70" r="4" fill="var(--ink)"/>
+      <line id="hand" x1="400" y1="70" x2="400" y2="34" stroke="var(--cm)" stroke-width="4" stroke-linecap="round"/>
+      <text x="400" y="138" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)" id="clockTxt">0 Minuten</text>
+     </g>
+     <g class="o s2" font-size="15" font-weight="700">
+      <g transform="translate(24 40)"><rect width="196" height="40" rx="20" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="98" y="26" text-anchor="middle" fill="var(--ink)">Grenzkontrollen · 53 %</text></g>
+      <g transform="translate(24 96)"><rect width="230" height="40" rx="20" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="115" y="26" text-anchor="middle" fill="var(--ink)">Autofreie Innenstädte · 52 %</text></g>
+      <g transform="translate(24 152)"><rect width="250" height="40" rx="20" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="125" y="26" text-anchor="middle" fill="var(--ink)">Muslime in Deutschland · 52 %</text></g>
+     </g>
+     <g class="o s3"><rect x="292" y="150" width="176" height="62" rx="14" fill="var(--ink)"/><text x="380" y="178" text-anchor="middle" font-size="16" font-weight="800" fill="var(--bg)">95 % angenehm</text><text x="380" y="200" text-anchor="middle" font-size="14" fill="var(--bg)">ca. 1 % laut und hitzig</text></g>
+    </svg>
+   </div>
+   <div class="steps">
+    <div class="step" data-st="0"><div class="card"><h3>Fünf Tage vorher</h3><p>Am 18. September kommt der erste Fragebogen: politische Ansichten, Lebenssituation, Erwartungen an das Treffen.</p></div></div>
+    <div class="step" data-st="1"><div class="card"><h3>Der Tag des Treffens</h3><p>Wann und wo, machen die Paare selbst aus: meist im Café, im Park oder zu Hause. Niemand moderiert, niemand hört zu, es gibt keine Regeln. Im Schnitt dauern die Gespräche <b>141 Minuten</b>.</p></div></div>
+    <div class="step" data-st="2"><div class="card"><h3>Worüber geredet wird</h3><p>Genau über die Streitfragen. Am häufigsten: Grenzkontrollen, autofreie Innenstädte und Muslime in Deutschland, jeweils in gut der Hälfte der Treffen.</p></div></div>
+    <div class="step" data-st="3"><div class="card"><h3>Wie es sich anfühlt</h3><p>95 % fanden die Atmosphäre angenehm, drei von vier ihr Gegenüber sympathisch. Nur etwa 1 % berichtet von lauten, hitzigen Diskussionen.</p></div></div>
+    <div class="step" data-st="4"><div class="card"><h3>Eine Woche später</h3><p>Am 1. Oktober kommt der zweite Fragebogen, an alle, ob mit oder ohne Treffen. Jetzt lässt sich vergleichen.</p></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="tippen">
+ <div class="wrap two">
+  <div>
+   <h2>Was glaubst du, ist passiert?</h2>
+   <p>Schieb die Regler dorthin, wo du das Ergebnis vermutest. Dann löse auf.</p>
+   <p class="note">Gemessen wird in Standardabweichungen: Wie weit verschiebt sich die Versuchsgruppe im Vergleich zur Streuung der Antworten in der Vergleichsgruppe? Die Skala reicht von −0,5 bis +0,5.</p>
+   <div class="btns"><button class="btn" type="button" id="reveal">Auflösen</button><button class="btn ghost" type="button" id="resetG">Zurücksetzen</button></div>
+   <p id="score" style="font-weight:700" aria-live="polite"></p>
+  </div>
+  <div class="guess" id="guess"></div>
+ </div>
+</section>
+
+<section class="band sun" id="ergebnis">
+ <div class="wrap">
+  <h2>Zwei Tische, zwei verschiedene Wirkungen</h2>
+  <p class="lead">Ob ein Gespräch Meinungen verhärtet oder Vorurteile abbaut, hängt davon ab, wer am Tisch sitzt.</p>
+  <div class="tables" style="margin-top:28px">
+   <div class="tbl" id="tLM"><span class="tag">Dein Tisch</span><h3><span class="dot" style="background:var(--lm)"></span>Gleichgesinnte</h3>
+    <div class="res"><div class="ar">↑</div><div><b>Meinungen werden extremer</b><span>+0,16 Standardabweichungen, statistisch klar</span></div></div>
+    <div class="res"><div class="ar">–</div><div><b>Abneigung gegen Andersdenkende bleibt</b><span>+0,06, kein klarer Effekt</span></div></div>
+    <div class="res"><div class="ar">↗</div><div><b>Etwas mehr Vertrauen, aber unsicher</b><span>+0,12, statistisch nicht klar</span></div></div>
+   </div>
+   <div class="tbl" id="tCM"><span class="tag">Dein Tisch</span><h3><span class="dot" style="background:var(--cm)"></span>Andersdenkende</h3>
+    <div class="res"><div class="ar">–</div><div><b>Meinungen bleiben, wie sie sind</b><span>+0,01, weder gemäßigter noch radikaler</span></div></div>
+    <div class="res"><div class="ar">↓</div><div><b>Abneigung gegen Andersdenkende sinkt</b><span>−0,28 Standardabweichungen, statistisch klar</span></div></div>
+    <div class="res"><div class="ar">↑</div><div><b>Mehr Vertrauen in die Mitmenschen</b><span>+0,20 Standardabweichungen, statistisch klar</span></div></div>
+   </div>
+  </div>
+  <p class="src">Effekte eines Gesprächsangebots (Intention-to-Treat), Double-Machine-Learning-Schätzung. Quelle: Fang, Heuser &amp; Stötzer (2025), Tabellen 3 und 4.</p>
+ </div>
+</section>
+
+<section class="band" id="warum">
+ <div class="wrap why">
+  <div>
+   <h2>Nicht das Argument zählt, sondern die Begegnung</h2>
+   <p>Wer mit einer andersdenkenden Person sprach, änderte seine Meinung im Schnitt nicht. Aber das Bild von »den anderen« wurde freundlicher, vor allem das Vorurteil, sie verstünden komplexe Zusammenhänge nicht oder hätten ganz andere Werte.</p>
+   <p>Entscheidend war offenbar, wie das Gespräch menschlich lief: Je angenehmer, desto stärker sank die Abneigung. Bei schlechten Erfahrungen konnte der Effekt verschwinden oder sich sogar umkehren.</p>
+   <div class="facts">
+    <div class="fact"><b>+28 %</b>Themen, bei denen sich ein Paar uneinig war, kamen häufiger zur Sprache als andere. Niemand ist dem Streit ausgewichen.</div>
+    <div class="fact"><b>+15 Min.</b>So viel länger dauerten Gespräche zwischen Andersdenkenden im Schnitt.</div>
+   </div>
+  </div>
+  <div class="panel">
+   <h3>Gespräch mit Andersdenkenden: Je besser es lief, desto weniger Abneigung</h3>
+   <div class="hb" id="hb"></div>
+   <p class="src">Vereinfachte Darstellung eines statistischen Zusammenhangs, kein kausaler Beweis: Pro Standardabweichung besseres persönliches Gesprächserlebnis sinkt die Abneigung um rund 0,29 Standardabweichungen zusätzlich. Quelle: Fang, Heuser &amp; Stötzer (2025), Abschnitt 5.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band sun2" id="grenzen">
+ <div class="wrap two">
+  <div><h2>Was die Studie nicht sagen kann</h2><p>Die Autor:innen nennen die Grenzen selbst. Sie sind wichtig, um die Ergebnisse nicht zu überschätzen.</p></div>
+  <ul class="lim">
+   <li><b>Besondere Teilnehmende:</b> 67 % mit Hochschulabschluss, 69 % links der Mitte, nur 7 % AfD-nah, 37 % Frauen, viele aus Großstädten. Passend zur Bevölkerung gewichtet, bleibt das Muster aber ähnlich.</li>
+   <li><b>Freiwillig dabei:</b> Wer sich mit Fremden zum Diskutieren verabredet, ist vielleicht offener als andere.</li>
+   <li><b>Nur Fragebögen:</b> Verhalten, etwa bei Wahlen, wurde nicht gemessen.</li>
+   <li><b>Nur eine Woche:</b> Ob die Effekte länger halten, bleibt offen.</li>
+   <li><b>Nur ein Gespräch:</b> Was wiederholter Kontakt bewirkt, zeigt die Studie nicht.</li>
+   <li><b>Keine enttäuschte Kontrollgruppe:</b> Die Forschenden haben geprüft, ob Abgelehnte einfach frustriert waren. Dafür fanden sie keine Hinweise.</li>
+  </ul>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap two">
+  <div><h2>Und jetzt?</h2><p>Echokammern gibt es nicht nur online. Wer nur mit Gleichgesinnten redet, wird eher extremer. Wer sich mit der anderen Seite an einen Tisch setzt, bleibt vielleicht bei seiner Meinung, sieht die anderen aber mit freundlicheren Augen. Die Forschenden folgern: Es braucht Orte und Gelegenheiten für solche Begegnungen.</p></div>
+  <div>
+   <h3>Quelle</h3>
+   <p>Fang, X., Heuser, S. &amp; Stötzer, L. S. (2025). How in-person conversations shape political polarization: Quasi-experimental evidence from a nationwide initiative. <i>Journal of Public Economics</i>, 242, 105309. <a href="https://doi.org/10.1016/j.jpubeco.2025.105309">doi.org/10.1016/j.jpubeco.2025.105309</a> (Open Access, CC BY 4.0)</p>
+   <p class="note">Personen, Namen und Beispielantworten auf dieser Seite sind erfunden; alle Zahlen stammen aus der Studie. In 13 % der Fälle kam ein Treffen trotz beidseitiger Zusage nicht zustande; diese Personen zählen trotzdem zur Versuchsgruppe. Ein Studienprojekt aus der Übung WS 2026/27 am KIT.</p>
+  </div>
+ </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const de=(v,d=2)=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(d).replace('.',',');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const Q=['Können Muslime und Nicht-Muslime in Deutschland gut zusammenleben?','Hatte die Debatte um sexuelle Belästigung und #MeToo positive Effekte?','Sollte Fleisch höher besteuert werden, um den Konsum zu senken?','Sollten deutsche Innenstädte autofrei werden?','Sollte Deutschland strengere Grenzkontrollen einführen?','Geht es den Deutschen heute schlechter als vor zehn Jahren?','Ist Donald Trump gut für die USA?'];
+const QS=['Muslime & Nicht-Muslime','#MeToo-Debatte','Fleischsteuer','Autofreie Innenstädte','Grenzkontrollen','Schlechter als vor 10 Jahren','Trump gut für die USA'];
+const me=[true,true,true,false,false,false,false];
+const PEOPLE=[['Ines',34,'Tierärztin',9,'joggt am liebsten frühmorgens'],['Klaus',61,'Busfahrer',14,'hat einen Schrebergarten'],['Mehmet',45,'Ingenieur',6,'trainiert eine Jugend-Fußballmannschaft'],['Lena',27,'Pflegefachfrau',18,'spielt Bass in einer Band'],['Jürgen',52,'Landwirt',17,'liest gern Krimis'],['Sophie',39,'Lehrerin',4,'backt sonntags Brot']];
+let pi=0,partner=[];
+const pick=w=>{let r=Math.random(),a=0;for(let i=0;i<w.length;i++){a+=w[i];if(r<a)return i}return w.length-1};
+function draw(){
+ pi=(pi+1+Math.floor(Math.random()*(PEOPLE.length-1)))%PEOPLE.length;
+ const cm=Math.random()<.46,k=cm?4+pick([.35,.3,.2,.15]):pick([.1,.25,.35,.3]);
+ const idx=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5).slice(0,k);
+ partner=me.map((v,i)=>idx.includes(i)?!v:v);
+}
+const yn=v=>v?'Ja':'Nein';
+function renderQs(){
+ $('#qs').innerHTML=Q.map((q,i)=>`<div class="q"><span>${q}</span><div class="seg" role="group" aria-label="${QS[i]}"><button type="button" id="q${i}y" data-i="${i}" data-v="1" aria-pressed="${me[i]}">Ja</button><button type="button" id="q${i}n" data-i="${i}" data-v="0" aria-pressed="${!me[i]}">Nein</button></div></div>`).join('');
+}
+const type=()=>me.filter((v,i)=>v!==partner[i]).length>=4?'CM':'LM';
+function renderMatch(){
+ const [n,a,j,km,f]=PEOPLE[pi];
+ $('#pAv').textContent=n[0];$('#pName').textContent=`${n}, ${a}`;$('#pInfo').textContent=`${j}, wohnt ${km} km entfernt, ${f}`;
+ let h='<div class="h">Frage</div><div class="h c">Du</div><div class="h c">'+n+'</div>';
+ QS.forEach((q,i)=>{const d=me[i]!==partner[i]?' diff':'';h+=`<div class="${d}">${q}</div><div class="c${d}">${yn(me[i])}</div><div class="c${d}"><button type="button" id="pa${i}" data-i="${i}" aria-label="Antwort von ${n} zu ${q} umdrehen">${yn(partner[i])}</button></div>`});
+ $('#mt').innerHTML=h;
+ const k=me.filter((v,i)=>v!==partner[i]).length,t=type();
+ $('#mCount').textContent=`${k} von 7 Antworten verschieden:`;
+ const b=$('#mBadge');b.className='badge '+t;b.textContent=t==='CM'?'andersdenkend':'gleichgesinnt';
+ renderQuad();renderTables();
+}
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;me[+b.dataset.i]=b.dataset.v==='1';renderQs();renderMatch();document.getElementById(b.id).focus()});
+$('#mt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;partner[i]=!partner[i];renderMatch();document.getElementById('pa'+i).focus()});
+$('#reroll').addEventListener('click',()=>{draw();renderMatch()});
+$('#units').innerHTML=Array.from({length:100},(_,i)=>`<i class="${i>=83?'b':''}"></i>`).join('');
+
+/* natural experiment */
+let ans=null;
+const G={LMT:514,LMC:261,CMT:455,CMC:293};
+function renderQuad(){
+ const t=type(),me2=ans==null?'':t+(ans?'T':'C');
+ const cell=(k,l)=>`<div class="cell${me2===k?' on':''}"><b>${G[k].toLocaleString('de-DE')}</b>${l}</div>`;
+ $('#quad').innerHTML=`<div class="corner"></div><div class="ch lm">Gleichgesinnt</div><div class="ch cm">Andersdenkend</div><div class="rh">Sagt Ja: Treffen möglich</div>${cell('LMT','Versuchsgruppe')}${cell('CMT','Versuchsgruppe')}<div class="rh">Sagt Nein: kein Kontakt</div>${cell('LMC','Vergleichsgruppe')}${cell('CMC','Vergleichsgruppe')}`;
+ const tn=t==='CM'?'Andersdenkenden':'Gleichgesinnten';
+ $('#quadTxt').textContent=ans==null?'Wähle eine Antwort, um zu sehen, in welcher Gruppe du landest.':ans?`Du kannst dich treffen: Versuchsgruppe der ${tn}, wie ${G[t+'T'].toLocaleString('de-DE')} Menschen in der Studie.`:`Kein Treffen für dich: Vergleichsgruppe der ${tn}, wie ${G[t+'C'].toLocaleString('de-DE')} Menschen in der Studie. Deine Antworten zeigen, wie es ohne Gespräch gewesen wäre.`;
+}
+$('#yes').addEventListener('click',()=>{ans=true;renderQuad()});
+$('#no').addEventListener('click',()=>{ans=false;renderQuad()});
+
+/* tables */
+function renderTables(){const t=type();$('#tLM').classList.toggle('mine',t==='LM');$('#tCM').classList.toggle('mine',t==='CM')}
+
+/* scrolly scene */
+const scene=$('#scene');let clockDone=false;
+const runClock=()=>{if(clockDone)return;clockDone=true;$('#hand').style.transform=`rotate(${141/60*360}deg)`;const el=$('#clockTxt');if(RM.matches){el.textContent='141 Minuten';return}const t0=performance.now();const f=now=>{const p=Math.min(1,(now-t0)/2200);el.textContent=Math.round(141*(1-(1-p)**3))+' Minuten';if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const s=e.target.dataset.st;scene.dataset.st=s;$('#calTxt').textContent=s==='4'?'1. Oktober: Nachher-Umfrage':'18. September: Vorher-Umfrage';if(s!=='0'&&s!=='4')runClock()}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('.step').forEach(s=>io.observe(s));
+
+/* guessing */
+const GQ=[
+ ['Gleichgesinnte: Werden ihre Meinungen extremer oder gemäßigter?','gemäßigter','extremer',.161,.050,'lm'],
+ ['Andersdenkende: Werden ihre Meinungen extremer oder gemäßigter?','gemäßigter','extremer',.005,.045,'cm'],
+ ['Andersdenkende: Wie verändert sich die Abneigung gegenüber der anderen Seite?','weniger Abneigung','mehr Abneigung',-.277,.077,'cm'],
+ ['Andersdenkende: Und das Vertrauen in die Mitmenschen?','weniger Vertrauen','mehr Vertrauen',.201,.078,'cm']];
+const pos=v=>(Math.max(-.5,Math.min(.5,v))+.5)*100;
+$('#guess').innerHTML=GQ.map(([q,lo,hi,b,se,c],i)=>`<div class="g"><div class="gq">${q}</div><div class="trk"><div class="zero"></div><div class="ci" style="left:${pos(b-1.96*se)}%;width:${pos(b+1.96*se)-pos(b-1.96*se)}%;background:var(--${c})"></div><div class="tv" style="left:${pos(b)}%;background:var(--${c})"></div><input type="range" id="g${i}" min="-0.5" max="0.5" step="0.01" value="0" aria-label="${q}"><div class="ends"><span>← ${lo}</span><span>unverändert</span><span>${hi} →</span></div></div><div class="verdict" id="v${i}"></div></div>`).join('');
+function judge(){
+ let ok=0;
+ GQ.forEach(([q,lo,hi,b,se],i)=>{const g=+$('#g'+i).value,l=b-1.96*se,h=b+1.96*se,sig=l>0||h<0;
+  const hit=sig?Math.sign(g)===Math.sign(b)&&Math.abs(g)>=.04:Math.abs(g)<.08;ok+=hit;
+  $('#v'+i).textContent=(hit?'✓ Getroffen. ':'✗ Daneben. ')+(sig?`Ergebnis: ${de(b)} Standardabweichungen.`:`Ergebnis: ${de(b)}, also kein klarer Effekt.`)});
+ $('#score').textContent=`Du lagst bei ${ok} von 4 Fragen richtig. Die farbige Markierung zeigt das Ergebnis, das Band den Unsicherheitsbereich (95 %).`;
+}
+$('#reveal').addEventListener('click',()=>{$('#guess').classList.add('revealed');judge()});
+$('#guess').addEventListener('input',()=>{if($('#guess').classList.contains('revealed'))judge()});
+$('#resetG').addEventListener('click',()=>{$('#guess').classList.remove('revealed');GQ.forEach((_,i)=>{$('#g'+i).value=0;$('#v'+i).textContent=''});$('#score').textContent=''});
+
+/* contact experience bars */
+const HB=[['Gespräch eher unangenehm (−1 SD)',-.277+.29],['Durchschnittliches Gespräch',-.277],['Gespräch besonders angenehm (+1 SD)',-.277-.29]];
+$('#hb').innerHTML=HB.map(([t,v])=>`<div class="r"><div class="l"><span>${t}</span><b>${Math.abs(v)<.03?'≈ 0':de(v)}</b></div><div class="t"><i style="width:${Math.max(0,-v)/.6*100}%"></i></div></div>`).join('')+'<p class="note" style="margin:0">Balken: Rückgang der Abneigung in Standardabweichungen.</p>';
+
+draw();pi=0;renderQs();renderMatch();renderQuad();
+}
+</script>
+</body>
+</html>

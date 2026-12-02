@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Gesprächsexperiment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: the graphics desk of a serious newspaper, calm and exact
+   IDEA   the study as a printed news graphic: one dot = ten participants, followed from sign-up to result
+   PICTURE sticky dot canvas (map of Germany → pairs → natural experiment), then a forest plot of the effects
+   COLOUR white ground, black ink; like-minded blue, contrary-minded claret (as in the paper), minority camp ochre
+   TYPE   Libre Franklin 800 for headlines, Libre Franklin for text
+   LAYOUT laptop: text column left, sticky graphic right; phone: graphic full screen, cards scroll over it */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141517);--ink:light-dark(#151515,#ecebe8);--mute:light-dark(#5d6167,#a3a7ad);--rule:light-dark(#e2e2df,#2d2f33);--soft:light-dark(#f4f3f0,#1c1d20);--lm:light-dark(#1f6e9c,#4a9bcc);--cm:light-dark(#c0303f,#e8606e);--ca:light-dark(#a3a8af,#62666d);--cb:light-dark(#b97a0e,#c98a1e);--card:light-dark(rgba(255,255,255,.95),rgba(20,21,23,.94))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Libre Franklin","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,4.2vw,52px)}
+h2{font-size:clamp(28px,3vw,40px)}
+h3{font-size:19px;letter-spacing:-.01em}
+p{margin:0 0 .9em}
+a{color:inherit;text-underline-offset:3px}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:-.05em;margin-right:.25em}
+.lm{color:var(--lm)}.cm{color:var(--cm)}
+.nw{white-space:nowrap}
+.scrolly{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.steps{grid-column:1;grid-row:1;padding:0 clamp(16px,4vw,56px);position:relative;z-index:2}
+.stick{grid-column:2;grid-row:1;position:sticky;top:0;height:100vh;height:100svh}
+.stick canvas,.stick svg{position:absolute;inset:0;width:100%;height:100%}
+#res{opacity:0;transition:opacity .6s}
+.stick.chart #res{opacity:1}
+.step{min-height:88vh;display:flex;align-items:center;padding:8vh 0}
+.step .card{max-width:31rem}
+.step.hero{min-height:100vh;min-height:100svh}
+.by{color:var(--mute);font-size:15px;border-top:1px solid var(--rule);padding-top:12px;margin-top:20px}
+.cue{display:inline-block;margin-top:18px;font-weight:700;font-size:15px}
+.k{font-weight:700}
+.note{font-size:14px;color:var(--mute)}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,4vw,64px);align-items:start}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.tabs button{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs button:focus-visible{outline:3px solid var(--lm);outline-offset:2px}
+.fig{position:relative;height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.src{font-size:13px;color:var(--mute);border-top:1px solid var(--rule);padding-top:8px;margin-top:10px}
+.soft{background:var(--soft)}
+.bars{display:grid;gap:14px;margin-top:8px}
+.bar .lab{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.bar .lab b{white-space:nowrap}
+.bar .tr{height:14px;background:var(--rule);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar .tr i{display:block;height:100%;background:var(--ink);border-radius:0 3px 3px 0}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:28px}
+.cols3 .big{font-size:clamp(36px,4vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1;margin-bottom:8px}
+.cols3>div{border-top:2px solid var(--ink);padding-top:14px}
+.dark{background:var(--ink);color:var(--bg)}
+.dark .note{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+ul.lim{padding-left:1.1em;margin:0}
+ul.lim li{margin-bottom:.7em}
+ol.q{padding-left:1.3em;margin:.4em 0 1em}
+ol.q li{margin-bottom:.25em}
+.foot{font-size:15px}
+.foot p{max-width:70ch}
+@media (max-width:820px){
+ .scrolly{display:block}
+ .stick{position:sticky;top:0;z-index:0}
+ .steps{margin-top:-100vh;margin-top:-100svh;padding:0 14px}
+ .step{min-height:100vh;min-height:100svh;align-items:flex-end;padding:0 0 5vh}
+ .step .card{background:var(--card);padding:16px 18px 6px;border-radius:8px;box-shadow:0 0 0 1px var(--rule),0 10px 30px rgba(0,0,0,.12);max-width:none;font-size:16px}
+ .step.hero .card{padding-bottom:12px}
+ .grid2,.cols3{grid-template-columns:minmax(0,1fr)}
+ .stick #res{height:54%;top:6px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#res{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="scrolly" aria-label="Die Studie Schritt für Schritt">
+ <div class="stick" id="stick">
+  <canvas id="cv" role="img" aria-label="Punktgrafik: Jeder Punkt steht für rund zehn Teilnehmende von Deutschland spricht 2018"></canvas>
+  <svg id="res" role="img" aria-label="Effekte der Gespräche mit Konfidenzintervallen"></svg>
+ </div>
+ <div class="steps">
+  <div class="step hero" data-s="map"><div class="card">
+   <h1>Ein Gespräch ändert selten die Meinung – aber oft das Bild vom Anderen</h1>
+   <p>2018 verabredeten sich in ganz Deutschland Tausende Fremde zum politischen Gespräch. Eine Studie hat gemessen, was danach anders war – und ein klares, unerwartetes Muster gefunden.</p>
+   <p class="by">Ein Scrollytelling zur Studie von Ximeng Fang, Sven Heuser und Lasse S. Stötzer, <i>Journal of Public Economics</i> (2025). Jeder Punkt steht für rund zehn Teilnehmende.</p>
+   <span class="cue">Weiterscrollen ↓</span>
+  </div></div>
+
+  <div class="step" data-s="map2"><div class="card">
+   <h3>Deutschland, 2018</h3>
+   <p>Die AfD ist seit der Bundestagswahl 2017 größte Oppositionspartei, der Ton wird rauer. Wenig später beklagt Bundespräsident Steinmeier in seiner Weihnachtsansprache, die Deutschen redeten immer weniger miteinander – und hörten einander noch weniger zu.</p>
+   <p>Die ZEIT hat schon 2017 eine Gegenidee gestartet: <span class="k">»Deutschland spricht«</span>. Fremde mit gegensätzlichen Ansichten treffen sich zu einem Gespräch unter vier Augen.</p>
+  </div></div>
+
+  <div class="step" data-s="camps"><div class="card">
+   <h3>19.141 Anmeldungen</h3>
+   <p>Wer mitmachen will, beantwortet sieben Ja-Nein-Fragen, etwa: Sollte Deutschland die Grenzen stärker kontrollieren? Sollten Innenstädte autofrei werden? Sollte Fleisch höher besteuert werden?</p>
+   <p>Wertet man die Antwortmuster statistisch aus, zeigen sich zwei Lager: ein großes, eher linkes <span class="nw">(<span class="sw" style="background:var(--ca)"></span>83 %)</span> und ein kleines, eher rechtes <span class="nw">(<span class="sw" style="background:var(--cb)"></span>17 %)</span>.</p>
+  </div></div>
+
+  <div class="step" data-s="pairs"><div class="card">
+   <h3>Gesucht: jemand, der anders denkt</h3>
+   <p>Ein Algorithmus bildet Paare – nach zwei Regeln: Das Gegenüber wohnt höchstens 20 Kilometer entfernt. Und die beiden sollen bei möglichst vielen der sieben Fragen unterschiedlich geantwortet haben.</p>
+   <p>Getroffen wird sich an einem Tag, dem 23. September 2018, an einem selbst gewählten Ort.</p>
+  </div></div>
+
+  <div class="step" data-s="blocks"><div class="card">
+   <h3>Nicht jede:r findet Widerspruch</h3>
+   <p>Im Umkreis von 20 Kilometern gibt es nicht genug Andersdenkende für alle. Wer zum großen Lager gehört, bekommt oft ein Gegenüber, das ähnlich tickt.</p>
+   <p>Die Forschenden teilen die Paare deshalb in <span class="k lm">gleichgesinnt</span> (höchstens 3 von 7 Antworten verschieden) und <span class="k cm">andersdenkend</span> (mindestens 4 verschieden). Fast alle ockerfarbenen Punkte landen bei den Andersdenkenden.</p>
+  </div></div>
+
+  <div class="step" data-s="sample"><div class="card">
+   <h3>Der Kniff: Wer zuerst zusagt, hat es nicht mehr in der Hand</h3>
+   <p>Alle bekommen eine Mail mit einer kurzen Vorstellung ihres Gegenübers. Kontakt gibt es nur, wenn beide Ja sagen.</p>
+   <p>Für die Studie zählen nur die Menschen, die <span class="k">zuerst</span> zugesagt haben. Ob es zum Treffen kommt, entscheidet ab dann allein das Gegenüber. 1.523 solcher Erstzusager:innen füllten vor und nach dem Termin einen Fragebogen aus.</p>
+  </div></div>
+
+  <div class="step" data-s="quad"><div class="card">
+   <h3>Ja oder Nein – fast wie ein Münzwurf</h3>
+   <p>Sagt das Gegenüber Ja, ist ein Treffen möglich: <span class="k">Versuchsgruppe</span>. Sagt es Nein, gibt es keinen Kontakt: <span class="k">Vergleichsgruppe</span>.</p>
+   <p>Ob jemand angenommen wurde, ließ sich aus den sichtbaren Angaben wie Alter, Geschlecht oder Meinungen kaum vorhersagen. Die Forschenden vermuten eher Terminprobleme, Vergesslichkeit oder kalte Füße. So entsteht ein natürliches Experiment: zwei ähnliche Gruppen, nur eine hatte die Chance auf ein Gespräch.</p>
+  </div></div>
+
+  <div class="step" data-s="meet"><div class="card">
+   <h3>23. September 2018</h3>
+   <p>Die Treffen dauern im Schnitt 141 Minuten, meist im Café, im Park oder zu Hause. Am häufigsten geht es um Grenzkontrollen, autofreie Innenstädte und Muslime in Deutschland – also genau um die Streitthemen.</p>
+   <p>95 % fanden die Atmosphäre angenehm, nur etwa 1 % berichtet von lauten, hitzigen Diskussionen. Eine Woche später kommt der zweite Fragebogen.</p>
+  </div></div>
+
+  <div class="step" data-s="r0"><div class="card">
+   <h3>Befund 1: Unter Gleichgesinnten werden Meinungen extremer</h3>
+   <p>Wer mit einem <span class="k lm">gleichgesinnten</span> Gegenüber sprach, vertrat danach extremere Positionen, im Schnitt um <span class="nw">0,16 Standardabweichungen</span>. Das entspricht etwa einem ganzen Skalenpunkt weiter weg von der Mitte, bei einer Frage, bei der man vorher einen Punkt von der Mitte entfernt war.</p>
+   <p>Gespräche mit <span class="k cm">Andersdenkenden</span> machten weder gemäßigter noch radikaler.</p>
+  </div></div>
+
+  <div class="step" data-s="r1"><div class="card">
+   <h3>Befund 2: Mit Andersdenkenden schrumpfen die Vorurteile</h3>
+   <p>Nach einem Gespräch mit einer <span class="k cm">andersdenkenden</span> Person sank die Abneigung gegenüber Menschen mit gegensätzlichen Ansichten deutlich, um <span class="nw">0,28 Standardabweichungen</span>. Vor allem das Vorurteil, die andere Seite verstehe komplexe Zusammenhänge nicht oder habe ganz andere Werte, nahm ab.</p>
+   <p>Gefragt wurde nicht nach dem eigenen Gegenüber, sondern nach Andersdenkenden allgemein. Unter <span class="k lm">Gleichgesinnten</span>: keine messbare Veränderung.</p>
+  </div></div>
+
+  <div class="step" data-s="r2"><div class="card">
+   <h3>Befund 3: Mehr Vertrauen in die Mitmenschen</h3>
+   <p>Nach einem Gespräch mit einer <span class="k cm">andersdenkenden</span> Person hielten die Teilnehmenden die Menschen in Deutschland eher für vertrauenswürdig und am Wohl anderer interessiert, plus <span class="nw">0,20 Standardabweichungen</span>.</p>
+   <p>Auch unter <span class="k lm">Gleichgesinnten</span> stieg das Vertrauen leicht, der Gesamteffekt ist aber statistisch nicht klar.</p>
+  </div></div>
+ </div>
+</section>
+
+<section class="band soft" id="explore">
+ <div class="wrap grid2">
+  <div>
+   <h2>Gespräche wirken asymmetrisch</h2>
+   <p>Wähle eine Messgröße. Jeder Punkt zeigt, um wie viel sich die Antworten der Versuchsgruppe von denen der Vergleichsgruppe unterscheiden. Die Linie zeigt den Bereich, in dem der wahre Effekt mit 95 % Sicherheit liegt.</p>
+   <p id="exTxt"></p>
+   <p class="note">Ein gefüllter Punkt bedeutet: Der Effekt ist statistisch klar von null verschieden. Ein leerer Punkt: Die Daten lassen auch »kein Effekt« zu.</p>
+  </div>
+  <div>
+   <div class="tabs" role="group" aria-label="Messgröße wählen" id="tabs"></div>
+   <div class="fig"><svg id="ex" role="img" aria-label="Effekt der gewählten Messgröße für beide Gruppen"></svg></div>
+   <p class="src">Quelle: Fang, Heuser &amp; Stötzer (2025), Tabellen 3 und 4. Effekte in Standardabweichungen der Vergleichsgruppe; Schätzung mit Double Machine Learning.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap grid2">
+  <div>
+   <h2>Wie groß ist das?</h2>
+   <p>»Standardabweichung« beschreibt, wie stark die Antworten in der Vergleichsgruppe streuen. Die Studie selbst nennt Vergleichswerte, die helfen, die Effekte einzuordnen. Sie stammen aus anderen Ländern und Messungen, sind also nur grobe Anhaltspunkte.</p>
+  </div>
+  <div class="bars" id="bench"></div>
+ </div>
+</section>
+
+<section class="band soft">
+ <div class="wrap">
+  <h2>Warum wirkt die Begegnung?</h2>
+  <div class="cols3">
+   <div><div class="big">×2</div><h3>Es ist der Kontakt, nicht das Argument</h3><p>War das Gespräch persönlich besonders angenehm, sank die Abneigung bei Andersdenkenden etwa doppelt so stark. Schlechte Erfahrungen konnten den Effekt aufheben oder umkehren. Das ist ein Zusammenhang, kein Beweis.</p></div>
+   <div><div class="big">+28 %</div><h3>Niemand ist dem Streit ausgewichen</h3><p>Themen, bei denen sich ein Paar uneinig war, kamen sogar häufiger zur Sprache. Gespräche zwischen Andersdenkenden dauerten im Schnitt rund 15 Minuten länger.</p></div>
+   <div><div class="big">0</div><h3>Keine Enttäuschung im Spiel</h3><p>Wer von einer andersdenkenden Person abgelehnt wurde, war danach nicht negativer eingestellt als jemand, den ein gleichgesinntes Gegenüber ablehnte. Der Effekt kommt also aus den Gesprächen selbst.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:48px">
+   <div><h3>So erlebten die Teilnehmenden ihr Treffen</h3><p class="note">Anteil der Befragten in der Versuchsgruppe, die ein Treffen hatten. Gleichgesinnte bewerteten Atmosphäre und Gegenüber etwas positiver.</p></div>
+   <div><div class="bars" id="exp"></div><p class="src">Quelle: Fang, Heuser &amp; Stötzer (2025), Abschnitt 2.4 und Abb. 2.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap grid2">
+  <div><h2>Was die Studie nicht zeigen kann</h2><p>Die Forschenden benennen die Grenzen ihrer Ergebnisse selbst.</p></div>
+  <ul class="lim">
+   <li><b>Keine typischen Deutschen.</b> 67 % hatten einen Hochschulabschluss, 69 % ordneten sich links der Mitte ein, nur 7 % neigten zur AfD, 37 % waren Frauen. Gewichtet man die Daten passend zur Bevölkerung, bleibt das Muster aber ähnlich.</li>
+   <li><b>Freiwillige.</b> Wer sich mit Fremden zum Streiten verabredet, ist vielleicht offener als der Durchschnitt.</li>
+   <li><b>Selbstauskunft.</b> Gemessen wurden Antworten im Fragebogen, kein Verhalten wie etwa Wahlentscheidungen.</li>
+   <li><b>Kurzer Zeitraum.</b> Befragt wurde eine Woche nach dem Treffen. Ob die Effekte länger halten, ist offen.</li>
+   <li><b>Ein einziges Gespräch.</b> Was regelmäßiger Kontakt bewirkt, untersucht die Studie nicht.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="band dark">
+ <div class="wrap grid2">
+  <h2>Echokammern gibt es auch am Küchentisch</h2>
+  <div>
+   <p>Unter Gleichgesinnten verstärken sich Meinungen, auch offline. Ein Gespräch über Lagergrenzen hinweg überzeugt dagegen kaum jemanden, nimmt dem Gegenüber aber das Fremde.</p>
+   <p>Die Forschenden folgern: Es braucht Orte und Gelegenheiten, an denen sich Menschen verschiedener politischer Lager begegnen, gerade weil Menschen vielerorts zunehmend unter Gleichgesinnten wohnen und online oft Empörung die meiste Aufmerksamkeit bekommt.</p>
+  </div>
+ </div>
+</section>
+
+<footer class="band foot">
+ <div class="wrap grid2">
+  <div>
+   <h3>Quelle</h3>
+   <p>Fang, X., Heuser, S. &amp; Stötzer, L. S. (2025). How in-person conversations shape political polarization: Quasi-experimental evidence from a nationwide initiative. <i>Journal of Public Economics</i>, 242, 105309. <a href="https://doi.org/10.1016/j.jpubeco.2025.105309">doi.org/10.1016/j.jpubeco.2025.105309</a> (Open Access, CC BY 4.0)</p>
+   <p class="note">Ein Studienprojekt aus der Übung WS 2026/27 am KIT.</p>
+  </div>
+  <div>
+   <h3>Die sieben Fragen (sinngemäß übersetzt)</h3>
+   <ol class="q">
+    <li>Können Muslime und Nicht-Muslime in Deutschland zusammenleben?</li>
+    <li>Hatte die Debatte um sexuelle Belästigung und #MeToo positive Effekte?</li>
+    <li>Sollte Fleisch höher besteuert werden, um den Konsum zu senken?</li>
+    <li>Sollten deutsche Innenstädte autofrei werden?</li>
+    <li>Sollte Deutschland strengere Grenzkontrollen einführen?</li>
+    <li>Geht es den Deutschen heute schlechter als vor zehn Jahren?</li>
+    <li>Ist Donald Trump gut für die USA?</li>
+   </ol>
+   <h3>Zur Grafik</h3>
+   <p class="note">1 Punkt ≈ 10 Personen. Karte und Orte schematisch. Die Lager stammen aus einer latenten Klassenanalyse der Studie (83 % / 17 %). Wie viele Paare lagerübergreifend sind, ist an Anhang-Tabelle A4 angelehnt (97 % der Gleichgesinnten im selben Lager, 74 % der Andersdenkenden im anderen). Effekte sind Intention-to-Treat-Schätzungen: In 13 % der Fälle kam das Treffen trotz beidseitiger Zusage nicht zustande; diese Personen zählen trotzdem zur Versuchsgruppe. 95-%-Intervall = Schätzwert ± 1,96 × Standardfehler. Vergleichswerte und Steinmeier-Zitat nach Fang et al. (2025).</p>
+  </div>
+ </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d'),stick=$('#stick'),res=$('#res');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const de=(v,d=2)=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(d).replace('.',',');
+
+/* ---------- colours from CSS ---------- */
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+let COL={};
+const rgb=v=>{probe.style.color=`var(${v})`;const m=getComputedStyle(probe).color.match(/[\d.]+/g).map(Number);return m.slice(0,3)};
+const readCols=()=>{COL={ink:rgb('--ink'),mute:rgb('--mute'),A:rgb('--ca'),B:rgb('--cb'),LM:rgb('--lm'),CM:rgb('--cm'),bg:rgb('--bg'),rule:rgb('--rule')}};
+readCols();
+
+/* ---------- Germany outline (lon, lat), simplified ---------- */
+const GER=[[7.2,53.25],[7.0,53.7],[8.0,53.6],[8.5,53.55],[8.7,53.9],[9.0,54.05],[8.85,54.3],[8.6,54.5],[8.65,54.9],[9.4,54.83],[9.9,54.75],[10.0,54.5],[10.9,54.35],[11.1,54.45],[11.05,54.0],[11.5,54.05],[12.1,54.2],[12.8,54.45],[13.4,54.65],[13.75,54.2],[14.25,53.9],[14.4,53.3],[14.15,52.85],[14.6,52.6],[14.7,52.1],[14.75,51.6],[15.0,51.1],[14.8,50.85],[14.3,50.88],[13.55,50.7],[12.95,50.4],[12.2,50.3],[12.5,49.75],[12.95,49.35],[13.4,49.05],[13.85,48.75],[13.45,48.5],[13.0,48.25],[12.75,47.75],[13.0,47.5],[12.4,47.7],[11.2,47.4],[10.45,47.55],[10.2,47.3],[9.65,47.55],[9.0,47.7],[8.55,47.65],[7.6,47.58],[7.55,48.1],[7.8,48.6],[8.2,48.97],[7.4,49.15],[6.75,49.15],[6.35,49.5],[6.45,49.8],[6.1,50.1],[6.4,50.3],[6.05,50.7],[6.0,50.9],[5.95,51.05],[6.2,51.4],[5.95,51.8],[6.7,51.9],[6.85,52.25],[7.05,52.4],[6.7,52.6],[7.05,52.9]];
+const P=GER.map(([lo,la])=>[(lo-5.8)*0.626,55.1-la]);
+const bx=[Math.min(...P.map(p=>p[0])),Math.max(...P.map(p=>p[0]))],by=[Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[1]))];
+const inside=(x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+let area=0;for(let i=0,j=P.length-1;i<P.length;j=i++)area+=(P[j][0]+P[i][0])*(P[j][1]-P[i][1]);area=Math.abs(area/2);
+
+/* ---------- people: 1 dot ≈ 10 participants ---------- */
+const N=1912;
+let sp=Math.sqrt(area/N),pts=[];
+for(let k=0;k<20;k++){pts=[];let row=0;for(let y=by[0]+sp/2;y<by[1];y+=sp*.866,row++)for(let x=bx[0]+(row%2?sp/2:0);x<bx[1];x+=sp){const jx=x+(rnd()-.5)*sp*.3,jy=y+(rnd()-.5)*sp*.3;if(inside(jx,jy))pts.push([jx,jy])}if(pts.length>=N)break;sp*=.98}
+pts=shuffle(pts).slice(0,N);
+const D=[];const pairs=[];
+const mk=(camp,match)=>{const d={camp,match,i:D.length,x:0,y:0,r:0,a:0,ra:0,c:[0,0,0],delay:rnd()};D.push(d);return d};
+const addPairs=(n,cross,match)=>{for(let k=0;k<n;k++){const p=[mk('A',match),mk(k<cross?'B':'A',match)];p.cross=k<cross;pairs.push(p);p[0].p=p[1];p[1].p=p[0]}};
+addPairs(517,13,'LM');addPairs(428,312,'CM');
+for(let k=0;k<22;k++)mk('A','none');
+D.forEach((d,k)=>{d.mx=pts[k][0];d.my=pts[k][1]});
+/* study sample: one first-accepter per pair */
+const pickS=(match,nT,nC)=>{const ps=shuffle(pairs.filter(p=>p[0].match===match)).slice(0,nT+nC);ps.forEach((p,k)=>{const d=p[rnd()<.5?0:1];d.s=k<nT?'T':'C'})};
+pickS('LM',51,26);pickS('CM',46,29);
+const S=D.filter(d=>d.s);
+
+/* ---------- layouts ---------- */
+let W=0,H=0,dpr=1;
+const mob=()=>innerWidth<=820;
+const plot=()=>mob()?{x:16,y:18,w:W-32,h:H*.5}:{x:28,y:40,w:W-56,h:H-80};
+function mapXY(d,R){const s=Math.min(R.w/(bx[1]-bx[0]),R.h/(by[1]-by[0]));const ox=R.x+(R.w-(bx[1]-bx[0])*s)/2-bx[0]*s,oy=R.y+(R.h-(by[1]-by[0])*s)/2-by[0]*s;return[ox+d.mx*s,oy+d.my*s,sp*s]}
+function gridPlace(list,R,even,fixed){const n=list.length;let best=null;if(fixed){let c=Math.max(2,Math.floor(R.w/fixed));if(even&&c%2)c--;best={c,rows:Math.ceil(n/c),cell:fixed}}else for(let c=2;c<=n;c+=even?2:1){const rows=Math.ceil(n/c),cell=Math.min(R.w/c,R.h/rows);if(!best||cell>best.cell)best={c,rows,cell}}const{c,rows,cell}=best;const ox=R.x+(R.w-c*cell)/2,oy=R.y;list.forEach((d,k)=>{d._x=ox+(k%c+.5)*cell;d._y=oy+(Math.floor(k/c)+.5)*cell;d._r=cell*.36});return{cell,h:rows*cell,ox,w:c*cell}}
+const lab=(t,x,y,o={})=>({t,x,y,al:o.al||'left',sz:o.sz||14,w:o.w||600,c:o.c||'ink'});
+
+function layout(st){
+ const R=plot(),L=[];let lines=0;
+ const set=(d,x,y,r,a,c,ra=0)=>{d._x=x;d._y=y;d._r=r;d._a=a;d._c=c;d._ra=ra};
+ if(st==='map'||st==='map2'){
+  D.forEach(d=>{const[x,y,s]=mapXY(d,R);set(d,x,y,s*.34,1,'ink')});
+  if(st==='map2')D.forEach(d=>{d._a=d.match==='none'?.4:.85});
+ }
+ if(st==='camps'){
+  const list=[...D].sort((a,b)=>(a.camp>b.camp)-(a.camp<b.camp)||a.i-b.i);
+  const g=gridPlace(list,{x:R.x,y:R.y+30,w:R.w,h:R.h-58});
+  list.forEach(d=>{d._a=1;d._c=d.camp;d._ra=0});
+  L.push(lab('Lager eher links · 83 %',g.ox,R.y+18,{w:700}));
+  L.push(lab('Lager eher rechts · 17 %',g.ox,R.y+30+g.h+20,{w:700,c:'B'}));
+ }
+ if(st==='pairs'){
+  pairs.forEach(p=>{const[x,y,s]=mapXY(p[0],R);const r=s*.3;set(p[0],x-r*1.15,y,r,1,p[0].camp);set(p[1],x+r*1.15,y,r,1,p[1].camp)});
+  D.filter(d=>d.match==='none').forEach(d=>{const[x,y,s]=mapXY(d,R);set(d,x,y,s*.3,.25,'ink')});
+  lines=1;
+ }
+ if(st==='blocks'||st==='sample'){
+  const gap=mob()?14:28,top=mob()?40:46,bw=(R.w-gap)/2;
+  const lmL=[],cmL=[];
+  pairs.filter(p=>p[0].match==='LM').sort((a,b)=>a.cross-b.cross).forEach(p=>lmL.push(p[0],p[1]));
+  pairs.filter(p=>p[0].match==='CM').sort((a,b)=>b.cross-a.cross).forEach(p=>cmL.push(p[0],p[1]));
+  const none=D.filter(d=>d.match==='none');
+  const hh=R.h-top-28;
+  const g1=gridPlace(lmL,{x:R.x,y:R.y+top,w:bw,h:hh},true),g2=gridPlace(cmL,{x:R.x+bw+gap,y:R.y+top,w:bw,h:hh},true);
+  const cell=Math.min(g1.cell,g2.cell);
+  const h1=gridPlace(lmL,{x:R.x,y:R.y+top,w:bw,h:hh},true,cell).h,h2=gridPlace(cmL,{x:R.x+bw+gap,y:R.y+top,w:bw,h:hh},true,cell).h;
+  const yN=R.y+top+Math.max(h1,h2)+22;
+  none.forEach((d,k)=>{d._x=R.x+(k+.5)*cell;d._y=yN;d._r=cell*.36});
+  const sm=mob();
+  D.forEach(d=>{d._a=1;d._c=d.match==='none'?'mute':d.camp;d._ra=0});
+  L.push(lab(sm?'Gleichgesinnt':'Gleichgesinnt gematcht',R.x+bw/2,R.y+16,{al:'center',w:800,c:'LM',sz:sm?14:15}),lab('10.344',R.x+bw/2,R.y+34,{al:'center',c:'LM'}));
+  L.push(lab(sm?'Andersdenkend':'Andersdenkend gematcht',R.x+bw+gap+bw/2,R.y+16,{al:'center',w:800,c:'CM',sz:sm?14:15}),lab('8.573',R.x+bw+gap+bw/2,R.y+34,{al:'center',c:'CM'}));
+  L.push(lab('ohne Match · 224',R.x+none.length*cell+8,yN+5,{c:'mute',sz:13}));
+  if(st==='sample'){D.forEach(d=>{if(d.s){d._r*=1.9;d._c=d.match}else{d._a=.13}});L.push(lab('1.523 Erstzusager:innen mit beiden Fragebögen',R.x+R.w/2,yN+30,{al:'center',w:700,sz:sm?13:14}))}
+ }
+ if(st==='quad'||st==='meet'||/^r/.test(st)){
+  const sm=mob(),top=sm?36:52,gap=sm?12:24,lw=sm?0:118;
+  const cw=(R.w-lw-gap)/2,ch=(R.h-top-gap)/2;
+  const groups={LMT:[514,'LM','T'],CMT:[455,'CM','T'],LMC:[261,'LM','C'],CMC:[293,'CM','C']};
+  D.forEach(d=>{d._a=0;d._ra=0});
+  let cell=40;const lists={};
+  Object.keys(groups).forEach(k=>{const[n,m,s]=groups[k];lists[k]=S.filter(d=>d.match===m&&d.s===s)});
+  const fits=(c,n)=>{const per=Math.max(1,Math.floor(cw/(c*2.2)));return 28+Math.ceil(n/per)*c*1.1<=ch};
+  Object.values(lists).forEach(l=>{while(cell>3&&!fits(cell,l.length))cell-=.25});
+  Object.keys(groups).forEach(k=>{const[n,m,s]=groups[k];const col=m==='LM'?0:1,row=s==='T'?0:1;const x0=R.x+lw+col*(cw+gap),y0=R.y+top+row*(ch+gap);const l=lists[k];const per=Math.max(1,Math.floor(cw/(cell*1.1)/2));
+   l.forEach((d,j)=>{d._x=x0+(j%per)*cell*2.2+cell*.6;d._y=y0+28+Math.floor(j/per)*cell*1.1+cell*.5;d._r=cell*.38;d._a=1;d._c=m;d._ra=(st!=='quad'&&s==='T')?1:0});
+   L.push(lab(`n = ${n.toLocaleString('de-DE')}`,x0,y0+14,{c:'mute',sz:13}))});
+  L.push(lab('Gleichgesinnt',R.x+lw,R.y+18,{w:800,c:'LM',sz:15}),lab('Andersdenkend',R.x+lw+cw+gap,R.y+18,{w:800,c:'CM',sz:15}));
+  if(!sm){L.push(lab('Partner:in',R.x,R.y+top+18,{w:700}),lab('sagt Ja',R.x,R.y+top+36,{}),lab('→ Treffen',R.x,R.y+top+54,{c:'mute'}),lab('Partner:in',R.x,R.y+top+ch+gap+18,{w:700}),lab('sagt Nein',R.x,R.y+top+ch+gap+36,{}),lab('→ kein Treffen',R.x,R.y+top+ch+gap+54,{c:'mute'}))}
+  else{L.push(lab('Ja → Treffen',R.x+R.w,R.y+top+14,{al:'right',c:'mute',sz:13}),lab('Nein → kein Treffen',R.x+R.w,R.y+top+ch+gap+14,{al:'right',c:'mute',sz:13}))}
+  if(/^r/.test(st)){D.forEach(d=>{d._a=0;d._ra=0});L.length=0}
+ }
+ D.forEach(d=>{if(d._a===undefined)d._a=1;if(!d._c)d._c='ink';if(d._ra===undefined)d._ra=0});
+ return{L,lines};
+}
+
+/* ---------- drawing & tweening ---------- */
+let cur='map',t0=0,dur=0,animating=false,Lprev=[],Lcur=[],lnA=0,lnFrom=0,lnTo=0,started=false;
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+function draw(p){
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ if(lnA>0){ctx.strokeStyle=`rgba(${COL.mute},${.55*lnA})`;ctx.lineWidth=1;ctx.beginPath();pairs.forEach(([a,b])=>{ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)});ctx.stroke()}
+ for(const d of D){if(d.a<.01)continue;ctx.fillStyle=`rgba(${d.c},${d.a})`;ctx.beginPath();ctx.arc(d.x,d.y,Math.max(.6,d.r),0,6.2832);ctx.fill();
+  if(d.ra>.01){ctx.strokeStyle=`rgba(${d.c},${d.ra})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(d.x+d.r*2.6,d.y,Math.max(.6,d.r*.85),0,6.2832);ctx.stroke()}}
+ const tl=(arr,al)=>arr.forEach(l=>{ctx.globalAlpha=al;ctx.font=`${l.w} ${l.sz}px "Libre Franklin","Helvetica Neue",Arial,sans-serif`;ctx.textAlign=l.al;ctx.lineWidth=4;ctx.strokeStyle=`rgb(${COL.bg})`;ctx.strokeText(l.t,l.x,l.y);ctx.fillStyle=`rgb(${COL[l.c]})`;ctx.fillText(l.t,l.x,l.y)});
+ tl(Lprev,1-p);tl(Lcur,p);ctx.globalAlpha=1;
+}
+function tick(now){
+ const p=dur?Math.min(1,(now-t0)/dur):1;
+ for(const d of D){const lp=ease(Math.max(0,Math.min(1,p*1.3-d.delay*.3)));const f=d.f;
+  d.x=f.x+(d._x-f.x)*lp;d.y=f.y+(d._y-f.y)*lp;d.r=f.r+(d._r-f.r)*lp;d.a=f.a+(d._a-f.a)*lp;d.ra=f.ra+(d._ra-f.ra)*lp;
+  const tc=COL[d._c];d.c=[0,1,2].map(i=>Math.round(f.c[i]+(tc[i]-f.c[i])*lp))}
+ lnA=lnFrom+(lnTo-lnFrom)*ease(p);
+ draw(ease(p));
+ if(p<1)requestAnimationFrame(tick);else animating=false;
+}
+function go(st,instant){
+ cur=st;const{L,lines}=layout(st);
+ D.forEach(d=>{d.f={x:d.x,y:d.y,r:d.r,a:d.a,ra:d.ra,c:d.c.slice()}});
+ Lprev=instant?[]:Lcur;Lcur=L;lnFrom=lnA;lnTo=lines;
+ stick.classList.toggle('chart',/^r/.test(st));
+ if(/^r/.test(st))drawForest(res,ROWS,+st[1]);
+ if(instant||!started){D.forEach(d=>{d.x=d._x;d.y=d._y;d.r=d._r;d.a=d._a;d.ra=d._ra;d.c=COL[d._c].slice()});lnA=lines;Lprev=[];draw(1);started=true;return}
+ t0=performance.now();dur=RM.matches?0:1150;
+ if(!animating){animating=true;requestAnimationFrame(tick)}
+}
+function size(){const r=stick.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;go(cur,true)}
+
+/* ---------- results ---------- */
+const E={ideoAbs:{LM:[.161,.050],CM:[.005,.045]},ideoRel:{LM:[.126,.053],CM:[-.027,.030]},aff:{LM:[.063,.080],CM:[-.277,.077]},coh:{LM:[.122,.079],CM:[.201,.078]}};
+const ROWS=[
+ {k:'ideoAbs',t:'Meinungen extremer?',lo:'gemäßigter',hi:'extremer'},
+ {k:'aff',t:'Abneigung gegenüber Andersdenkenden',lo:'weniger Abneigung',hi:'mehr'},
+ {k:'coh',t:'Vertrauen in die Mitmenschen',lo:'weniger',hi:'mehr Vertrauen'}];
+function drawForest(s,rows,active){
+ const Wd=s.clientWidth,Hd=s.clientHeight;if(!Wd)return;
+ const sm=Wd<560,lw=sm?0:132,pl=16+lw,pr=sm?44:56,top=sm&&rows.length>1?Math.max(46,Hd*.1):(rows.length>1?Math.max(30,Hd*.08):20),bot=44;
+ const x=v=>pl+(v+.5)/1*(Wd-pl-pr);
+ const bh=(Hd-top-bot)/rows.length;
+ let o='';
+ for(let t=-.4;t<=.41;t+=.2){const xx=x(t);o+=`<line x1="${xx}" x2="${xx}" y1="${top-6}" y2="${Hd-bot}" stroke="var(--rule)"/><text x="${xx}" y="${Hd-bot+20}" text-anchor="middle" font-size="13" fill="var(--mute)">${t.toFixed(1).replace('.',',').replace('-','−')}</text>`}
+ o+=`<line x1="${x(0)}" x2="${x(0)}" y1="${top-10}" y2="${Hd-bot}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ o+=`<text x="${(pl+Wd-pr)/2}" y="${Hd-6}" text-anchor="middle" font-size="13" fill="var(--mute)">Effekt in Standardabweichungen</text>`;
+ if(sm&&rows.length>1)o+=`<circle cx="22" cy="16" r="5" fill="var(--lm)"/><text x="32" y="21" font-size="14" fill="var(--ink)">Gleichgesinnt</text><circle cx="146" cy="16" r="5" fill="var(--cm)"/><text x="156" y="21" font-size="14" fill="var(--ink)">Andersdenkend</text>`;
+ rows.forEach((r,i)=>{const y0=top+i*bh,op=active==null||active===i?1:.22;
+  o+=`<g opacity="${op}" style="transition:opacity .5s"><text x="16" y="${y0+18}" font-size="15" font-weight="800" fill="var(--ink)">${r.t}</text>`;
+  o+=`<text x="${x(-.5)}" y="${y0+bh-12}" font-size="13" fill="var(--mute)">← ${r.lo}</text><text x="${x(.5)}" y="${y0+bh-12}" font-size="13" fill="var(--mute)" text-anchor="end">${r.hi} →</text>`;
+  ['LM','CM'].forEach((g,j)=>{const[b,se]=E[r.k][g],lo=b-1.96*se,hi=b+1.96*se,sig=lo>0||hi<0,yy=rows.length===1?y0+bh*.32+j*50:y0+38+j*Math.min(36,(bh-62)/2+8),col=`var(--${g.toLowerCase()})`;
+   if(!sm)o+=`<text x="16" y="${yy+5}" font-size="14" fill="var(--ink)">${g==='LM'?'Gleichgesinnt':'Andersdenkend'}</text>`;
+   o+=`<g><title>${g==='LM'?'Gleichgesinnt':'Andersdenkend'}: ${de(b)} SD, 95-%-Intervall ${de(lo)} bis ${de(hi)}</title><line x1="${x(lo)}" x2="${x(hi)}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${x(b)}" cy="${yy}" r="7" fill="${sig?col:'var(--bg)'}" stroke="${col}" stroke-width="2.5"/><text x="${x(hi)+8}" y="${yy+5}" font-size="14" font-weight="700" fill="var(--ink)">${de(b)}</text></g>`});
+  o+='</g>'});
+ s.innerHTML=o;
+}
+
+/* ---------- explorer ---------- */
+const EX=[
+ {k:'ideoAbs',b:'Extremere Meinungen',t:'Meinungen extremer?',lo:'gemäßigter',hi:'extremer',txt:'Gemessen als Abstand der eigenen Meinungen zu elf Streitfragen von der Skalenmitte. Unter Gleichgesinnten wächst dieser Abstand deutlich, mit Andersdenkenden bleibt er gleich. Auch ein Gegenreaktions-Effekt, wie man ihn aus sozialen Medien kennt, zeigt sich nicht.'},
+ {k:'ideoRel',b:'Abstand zur Mitte der Gesellschaft',t:'Abstand zur Durchschnittsmeinung',lo:'näher dran',hi:'weiter weg',txt:'Gleiche Frage, andere Messlatte: Abstand zur durchschnittlichen Meinung aller Befragten vor dem Treffen. Das Bild bleibt: Gleichgesinnte entfernen sich, Andersdenkende nicht.'},
+ {k:'aff',b:'Abneigung',t:'Abneigung gegenüber Andersdenkenden',lo:'weniger',hi:'mehr',txt:'Ein Index aus vier Vorurteilen (»schlecht informiert«, »versteht komplexe Zusammenhänge nicht«, »ganz andere Werte«, »lebt ganz anders«) und der Frage, ob man so jemanden gern im Umfeld hätte. Nur nach Gesprächen mit Andersdenkenden sinkt er klar.'},
+ {k:'coh',b:'Vertrauen',t:'Vertrauen in die Mitmenschen',lo:'weniger',hi:'mehr',txt:'Ein Index aus zwei Fragen: Kann man den meisten Menschen in Deutschland vertrauen? Kümmern sie sich um das Wohl anderer? Nach Gesprächen mit Andersdenkenden steigt er klar, nach Gesprächen unter Gleichgesinnten nur unsicher.'}];
+let exI=0;
+const tabs=$('#tabs');
+tabs.innerHTML=EX.map((e,i)=>`<button type="button" id="tab-${e.k}" aria-pressed="${i===0}">${e.b}</button>`).join('');
+const exSvg=$('#ex');
+const exDraw=()=>{drawForest(exSvg,[EX[exI]],null);$('#exTxt').textContent=EX[exI].txt;[...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===exI))};
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;exI=[...tabs.children].indexOf(b);exDraw()});
+
+/* ---------- benchmark & experience bars ---------- */
+const BEN=[['Facebook vier Wochen pausieren: weniger polarisierte Meinungen (USA)',.10,'ink'],['Gespräch unter Gleichgesinnten: extremere Meinungen',.16,'lm'],['Gespräch mit Andersdenkenden: weniger Abneigung',.28,'cm'],['Anstieg der Polarisierung in den USA, 1996 bis 2016',.38,'ink'],['Kontaktstudien im Schnitt: weniger Vorurteile (Meta-Analyse)',.39,'ink']];
+$('#bench').innerHTML=BEN.map(([t,v,c])=>`<div class="bar"><div class="lab"><span>${t}</span><b>${v.toFixed(2).replace('.',',')} SD</b></div><div class="tr"><i style="width:${v/.45*100}%;background:var(--${c})"></i></div></div>`).join('')+'<p class="src">Vergleichswerte nach Allcott et al. (2020), Boxell (2020) und Paluck et al. (2019), zitiert in Fang, Heuser &amp; Stötzer (2025).</p>';
+const EXP=[['Die Atmosphäre war angenehm',95],['Das Gegenüber war sympathisch',75],['Es ging laut und hitzig zu',1]];
+$('#exp').innerHTML=EXP.map(([t,v])=>`<div class="bar"><div class="lab"><span>${t}</span><b>${v===1?'ca. 1':v} %</b></div><div class="tr"><i style="width:${Math.max(v,.8)}%"></i></div></div>`).join('');
+
+/* ---------- observers ---------- */
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const s=e.target.dataset.s;if(s!==cur)go(s)}})},{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('.step').forEach(s=>io.observe(s));
+const ro=new ResizeObserver(()=>{size();if(/^r/.test(cur))drawForest(res,ROWS,+cur[1])});ro.observe(stick);
+const ro2=new ResizeObserver(exDraw);ro2.observe(exSvg);
+const retheme=()=>{readCols();go(cur,true);exDraw()};
+new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+document.fonts&&document.fonts.ready.then(()=>draw(1));
+size();exDraw();
+}
+</script>
+</body>
+</html>
